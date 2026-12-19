@@ -58,7 +58,8 @@
     },
     "cannotStartGame": {
       "title": "No se puede iniciar el juego",
-      "noExecutables": "Este juego no tiene ejecutables definidos."
+      "noExecutables": "Este juego no tiene ejecutables definidos.",
+      "noMacExecutables": "Este juego no tiene un ejecutable de macOS (.app) en el catálogo de Discord."
     },
     "gameStarted": {
       "title": "Juego iniciado",

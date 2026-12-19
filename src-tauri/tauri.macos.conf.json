@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      {
+        "title": "Disactivity",
+        "width": 650,
+        "height": 800,
+        "decorations": false,
+        "transparent": true,
+        "resizable": true
+      }
+    ]
+  },
+  "bundle": {
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    }
+  }
+}

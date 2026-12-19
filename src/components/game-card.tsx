@@ -11,10 +11,12 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { getPlatformExecutables } from "@/lib/platform"
 
 export interface Executable {
     name: string
     os?: string
+    arguments?: string
 }
 
 export interface Game {
@@ -28,6 +30,7 @@ export interface Game {
 
 interface GameCardProps {
     game: Game
+    platform: string
     isRunning: boolean
     isLoading: boolean
     isFavorite: boolean
@@ -56,7 +59,7 @@ function formatElapsedTime(ms: number): string {
     return `${pad(minutes)}:${pad(seconds)}`
 }
 
-export function GameCard({ game, isRunning, isLoading, isFavorite, startTime, onStart, onStop, onToggleFavorite }: GameCardProps) {
+export function GameCard({ game, platform, isRunning, isLoading, isFavorite, startTime, onStart, onStop, onToggleFavorite }: GameCardProps) {
     const { t } = useTranslation()
     const [elapsed, setElapsed] = useState(0)
 
@@ -74,12 +77,10 @@ export function GameCard({ game, isRunning, isLoading, isFavorite, startTime, on
 
     const progress = Math.min((elapsed / FIFTEEN_MINUTES_MS) * 100, 100)
 
-    const win32Executables = (game.executables || []).filter(
-        (exe) => exe.os === "win32" && !exe.name.startsWith(">")
-    )
-    const hasMultipleExecutables = win32Executables.length > 1
+    const platformExecutables = getPlatformExecutables(game.executables, platform)
+    const hasMultipleExecutables = platformExecutables.length > 1
     const hasSteamSku = game.third_party_skus?.some((sku) => sku.distributor === "steam" && (sku.id || sku.sku)) ?? false
-    const hasRunOptions = hasMultipleExecutables || (hasSteamSku && win32Executables.length > 0)
+    const hasRunOptions = hasMultipleExecutables || (hasSteamSku && platformExecutables.length > 0)
 
     const handleClick = () => {
         if (isRunning) {
@@ -219,7 +220,7 @@ export function GameCard({ game, isRunning, isLoading, isFavorite, startTime, on
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="max-h-60 overflow-y-auto">
-                            {win32Executables.map((exe, idx) => (
+                            {platformExecutables.map((exe, idx) => (
                                 <DropdownMenuItem
                                     key={idx}
                                     onClick={() => onStart(game, exe.name)}
