@@ -464,6 +464,9 @@ export default function GameLauncher() {
                                 <p>
                                     Copyright © 2026 holasoyender
                                 </p>
+                                {platform === "macos" && (
+                                    <p>Ported to macOS by alex193a</p>
+                                )}
                             </div>
                         </>
                     )}
