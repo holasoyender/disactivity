@@ -42,6 +42,8 @@ The app fetches the complete list of detectable games directly from Discord's AP
 
 Download the latest version from the [GitHub Releases](https://github.com/holasoyender/disactivity/releases/latest) page.
 
+> **macOS notes:** On macOS, Discord detects games through `.app` bundles (its catalog `darwin` executable rules), so only the games that have such a rule are listed (currently around 60, e.g. Factorio, Terraria, Hollow Knight: Silksong, World of Warcraft). "Run via Steam library" on macOS also requires a macOS `.app` rule for that game and Steam installed at `~/Library/Application Support/Steam`.
+
 
 ## 🚀 How It Works
 
@@ -60,7 +62,9 @@ For games with executable rules, Disactivity works by:
 4. Discord recognizes the process and displays the game activity on your profile
 5. When stopped, the temporary files are automatically cleaned up
 
-Games with a Steam SKU in Discord's catalog can also be run with **Run via Steam library**. Disactivity creates a temporary Steam app manifest and library index entry for games that are not installed. The process file is removed when stopped; the registration stays available until Disactivity closes so later runs do not require another Discord restart. For an already installed game, it places the temporary process in a reserved `_disactivity` subfolder and leaves the game's manifest and files intact. When a new Steam entry is registered, restart Discord once to reload its Steam library. Steam must be installed in a standard Windows location or registered in the current user's Steam registry key.
+On macOS, Disactivity creates a temporary `.app` bundle matching the game's `darwin` executable rule (for example `factorio.app`, `_retail_/world of warcraft.app`). The bundle embeds a small AppKit helper (the slave executable) that registers as a regular application, so the fake app shows up in `NSWorkspace.runningApplications` and Discord detects it as running. The bundle is deleted when you stop the game.
+
+Games with a Steam SKU in Discord's catalog can also be run with **Run via Steam library**. Disactivity creates a temporary Steam app manifest and library index entry for games that are not installed. The process file is removed when stopped; the registration stays available until Disactivity closes so later runs do not require another Discord restart. For an already installed game, it places the temporary process in a reserved `_disactivity` subfolder and leaves the game's manifest and files intact. When a new Steam entry is registered, restart Discord once to reload its Steam library. On Windows, Steam must be installed in a standard Windows location or registered in the current user's Steam registry key. On macOS, Steam data must exist at `~/Library/Application Support/Steam` and the game needs a macOS `.app` executable rule.
 
 ## 🔧 Building from Source
 
@@ -68,6 +72,7 @@ Games with a Steam SKU in Discord's catalog can also be run with **Run via Steam
 
 - [Bun](https://bun.sh/)
 - [Rust](https://www.rust-lang.org/tools/install) (latest stable)
+- On macOS: Xcode Command Line Tools (`xcode-select --install`) for clang and the Cocoa/AppKit frameworks
 
 ### Build Steps
 
@@ -88,6 +93,7 @@ Games with a Steam SKU in Discord's catalog can also be run with **Run via Steam
    cargo build --release
    cd ../..
    ```
+   On Windows this produces `src-tauri/slave/target/release/slave.exe`, on macOS `src-tauri/slave/target/release/slave`. The main app embeds the file at compile time.
 
 4. **Run in development mode**
    ```bash
@@ -99,7 +105,12 @@ Games with a Steam SKU in Discord's catalog can also be run with **Run via Steam
    bun run tauri build
    ```
 
-The built application will be available in `src-tauri/target/release/bundle/`.
+The built application will be available in `src-tauri/target/release/bundle/` (on macOS: `bundle/macos/Disactivity.app` and `bundle/dmg/Disactivity_*.dmg`).
+
+> The updater artifacts require a signing key (`TAURI_SIGNING_PRIVATE_KEY`). For a local build without keys, disable updater artifacts:
+> ```bash
+> bun run tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+> ```
 
 ## 📁 Project Structure
 

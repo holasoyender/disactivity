@@ -12,6 +12,7 @@ import { GameCard, type Game } from "@/components/game-card"
 import { TitleBar } from "@/components/title-bar"
 import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { getPlatformExecutables } from "@/lib/platform"
 import {
     Pagination,
     PaginationContent,
@@ -25,6 +26,7 @@ import {
 interface FetchGamesResponse {
     games: Game[]
     from_cache: boolean
+    platform: string
 }
 
 export default function GameLauncher() {
@@ -38,6 +40,7 @@ export default function GameLauncher() {
     const [runningGames, setRunningGames] = useState<Set<string>>(new Set())
     const [loadingGames, setLoadingGames] = useState<Set<string>>(new Set())
     const [favorites, setFavorites] = useState<Set<string>>(new Set())
+    const [platform, setPlatform] = useState("")
     const [gameStartTimes, setGameStartTimes] = useState<Map<string, number>>(new Map())
     const ITEMS_PER_PAGE = 50
 
@@ -50,6 +53,7 @@ export default function GameLauncher() {
             }
 
             const response = await invoke<FetchGamesResponse>("fetch_games", { forceRefresh })
+            setPlatform(response.platform)
             setGames(response.games)
             setFilteredGames(response.games)
             setCurrentPage(1)
@@ -122,12 +126,16 @@ export default function GameLauncher() {
     }
 
     const handleStartGame = async (game: Game, selectedExecutable?: string) => {
+        const platformExecutables = getPlatformExecutables(game.executables, platform)
         const steamSku = game.third_party_skus?.find((sku) => sku.distributor === "steam")
         const steamAppId = Number(steamSku?.id || steamSku?.sku)
-        const useSteam = selectedExecutable === "__steam__" || !game.executables?.some((exe) => exe.os === "win32" && !exe.name.startsWith(">"))
-        if (useSteam && (!steamAppId || !Number.isSafeInteger(steamAppId))) {
+        const steamAvailable = !!steamAppId && Number.isSafeInteger(steamAppId) && (platform !== "macos" || platformExecutables.length > 0)
+        const useSteam = selectedExecutable === "__steam__" || platformExecutables.length === 0
+        if (useSteam && !steamAvailable) {
             toast.error(t("toast.cannotStartGame.title"), {
-                description: t("toast.cannotStartGame.noExecutables"),
+                description: platform === "macos" && platformExecutables.length === 0
+                    ? t("toast.cannotStartGame.noMacExecutables")
+                    : t("toast.cannotStartGame.noExecutables"),
             })
             return
         }
@@ -328,6 +336,7 @@ export default function GameLauncher() {
                                             <GameCard
                                                 key={game.id}
                                                 game={game}
+                                                platform={platform}
                                                 isRunning={runningGames.has(game.id)}
                                                 isLoading={loadingGames.has(game.id)}
                                                 isFavorite={true}
@@ -349,6 +358,7 @@ export default function GameLauncher() {
                                         <GameCard
                                             key={game.id}
                                             game={game}
+                                            platform={platform}
                                             isRunning={runningGames.has(game.id)}
                                             isLoading={loadingGames.has(game.id)}
                                             isFavorite={favorites.has(game.id)}

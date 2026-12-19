@@ -1,6 +1,7 @@
-use winresource::WindowsResource;
-
+#[cfg(target_os = "windows")]
 fn main() {
+    use winresource::WindowsResource;
+
     if std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default() == "windows" {
         let mut res = WindowsResource::new();
 
@@ -20,3 +21,17 @@ fn main() {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn main() {
+    // The macOS helper needs a tiny AppKit entry point so the fake game process
+    // registers with LaunchServices / NSWorkspace as a regular application.
+    cc::Build::new()
+        .file("src/macos.m")
+        .flag("-fobjc-arc")
+        .compile("disactivity_macos_slave");
+
+    println!("cargo:rustc-link-lib=framework=Cocoa");
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn main() {}
