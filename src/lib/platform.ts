@@ -15,8 +15,9 @@ export function executableOsForPlatform(platform: string): string {
 }
 
 export function isMacAppExecutableName(name: string): boolean {
-    const lower = name.toLowerCase()
-    if (lower.startsWith(">")) return false
+    const trimmed = name.trim()
+    if (trimmed.startsWith(">")) return false
+    const lower = trimmed.toLowerCase()
     return lower.endsWith(".app") || lower.includes(".app/")
 }
 
@@ -27,8 +28,8 @@ export function getPlatformExecutables<T extends PlatformExecutable>(
     const os = executableOsForPlatform(platform)
     return (executables || []).filter((exe) => {
         if (exe.os !== os) return false
+        if (platform === "macos") return isMacAppExecutableName(exe.name)
         if (exe.name.startsWith(">")) return false
-        if (platform === "macos" && !isMacAppExecutableName(exe.name)) return false
         return true
     })
 }

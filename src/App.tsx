@@ -129,7 +129,7 @@ export default function GameLauncher() {
         const platformExecutables = getPlatformExecutables(game.executables, platform)
         const steamSku = game.third_party_skus?.find((sku) => sku.distributor === "steam")
         const steamAppId = Number(steamSku?.id || steamSku?.sku)
-        const steamAvailable = !!steamAppId && Number.isSafeInteger(steamAppId) && (platform !== "macos" || platformExecutables.length > 0)
+        const steamAvailable = !!steamAppId && Number.isSafeInteger(steamAppId)
         const useSteam = selectedExecutable === "__steam__" || platformExecutables.length === 0
         if (useSteam && !steamAvailable) {
             toast.error(t("toast.cannotStartGame.title"), {

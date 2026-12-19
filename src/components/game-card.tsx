@@ -16,6 +16,7 @@ import { getPlatformExecutables } from "@/lib/platform"
 export interface Executable {
     name: string
     os?: string
+    arguments?: string
 }
 
 export interface Game {
